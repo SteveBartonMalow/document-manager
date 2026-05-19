@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barton Malow | Document Management</title>
+  <style>
+    :root {
+      --bm-blue:#00263A; --bm-orange:#E35205; --bm-white:#FFFFFF; --bm-text:#1A1A1A;
+      --bm-steel:#4F758B; --bm-rebar:#A5BAC9; --bm-slate:#7A97AB; --bm-craftsman:#264061;
+      --bm-rebar-20:rgba(165,186,201,0.20);
+      --bm-bg:#F4F6F8; --bm-surface:#FFFFFF; --bm-border:#A5BAC9;
+      --t-yellow:#FFB71B; --t-blue:#009ADE; --t-green:#6BA43A; --t-red:#C40D3C;
+      --radius:3px; --shadow:0 1px 3px rgba(0,0,0,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'URW DIN', Arial, sans-serif;
+      background: var(--bm-bg);
+      color: var(--bm-text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--bm-blue);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      border-bottom: 3px solid var(--bm-orange);
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      background: var(--bm-orange);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 18px;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+    .header-title {
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 20px;
+      color: var(--bm-white);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .header-sub {
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      color: var(--bm-rebar);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* SECTION HEADER */
+    .section-header {
+      border-top: 2px solid var(--bm-orange);
+      padding-top: 10px;
+      margin-bottom: 20px;
+    }
+    .section-header h2 {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 13px;
+      color: var(--bm-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* UPLOAD ZONE */
+    .upload-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      margin-bottom: 36px;
+    }
+    .drop-zone {
+      border: 2px dashed var(--bm-rebar);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      user-select: none;
+    }
+    .drop-zone.drag-over {
+      border-color: var(--bm-blue);
+      background: var(--bm-rebar-20);
+    }
+    .drop-zone.file-selected {
+      border-color: var(--t-green);
+      background: rgba(107,164,58,0.06);
+    }
+    .drop-zone-click-area {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      z-index: 1;
+    }
+    .drop-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      display: block;
+      pointer-events: none;
+    }
+    .drop-zone h3 {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 16px;
+      color: var(--bm-blue);
+      margin-bottom: 6px;
+      pointer-events: none;
+    }
+    .drop-zone p {
+      font-size: 13px;
+      color: var(--bm-steel);
+      pointer-events: none;
+    }
+    .drop-zone .selected-file-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--t-green);
+      margin-top: 8px;
+      pointer-events: none;
+    }
+    .upload-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    @media (max-width: 700px) {
+      .upload-meta { grid-template-columns: 1fr; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--bm-steel);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      background: var(--bm-bg);
+      color: var(--bm-text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--bm-blue);
+      box-shadow: 0 0 0 2px rgba(0,38,58,0.15);
+    }
+    .form-group textarea { resize: vertical; min-height: 72px; }
+    .upload-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn-primary {
+      background: var(--bm-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 24px;
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--bm-craftsman); }
+    .btn-primary:disabled { background: var(--bm-rebar); cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--bm-white);
+      color: var(--bm-blue);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      padding: 10px 24px;
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: var(--bm-rebar-20); }
+    .upload-status {
+      font-size: 13px;
+      color: var(--bm-steel);
+      margin-left: 4px;
+    }
+    .upload-status.success { color: var(--t-green); font-weight: 700; }
+    .upload-status.error { color: var(--t-red); font-weight: 700; }
+
+    /* CLOUD NOTICE */
+    .cloud-notice {
+      background: rgba(0,154,222,0.08);
+      border: 1px solid rgba(0,154,222,0.30);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--bm-steel);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cloud-notice span.icon { font-size: 16px; }
+
+    /* TOOLBAR */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 360px;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 14px;
+      background: var(--bm-surface);
+      color: var(--bm-text);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--bm-blue); }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: var(--bm-rebar);
+      pointer-events: none;
+    }
+    .doc-count {
+      font-size: 13px;
+      color: var(--bm-steel);
+      white-space: nowrap;
+    }
+
+    /* GRID TABLE */
+    .grid-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .doc-table thead tr {
+      background: var(--bm-blue);
+    }
+    .doc-table thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 11px;
+      color: var(--bm-white);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .doc-table thead th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+    .doc-table thead th.sortable:hover { background: var(--bm-craftsman); }
+    .sort-arrow { margin-left: 4px; opacity: 0.6; }
+    .doc-table tbody tr {
+      border-bottom: 1px solid var(--bm-rebar-20);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .doc-table tbody tr:nth-child(even) { background: var(--bm-rebar-20); }
+    .doc-table tbody tr:hover { background: rgba(0,38,58,0.06); }
+    .doc-table tbody td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--bm-text);
+      vertical-align: middle;
+    }
+    .doc-name {
+      font-weight: 700;
+      color: var(--bm-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .file-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .tag-badge {
+      display: inline-block;
+      background: var(--bm-rebar-20);
+      color: var(--bm-steel);
+      border: 1px solid var(--bm-border);
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      margin-right: 4px;
+    }
+    .status-badge {
+      display: inline-block;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+    }
+    .status-active { background: rgba(107,164,58,0.15); color: var(--t-green); }
+    .status-draft { background: rgba(255,183,27,0.15); color: #b07d00; }
+    .status-archived { background: var(--bm-rebar-20); color: var(--bm-steel); }
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--bm-steel);
+    }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+    .empty-state p { font-size: 14px; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,38,58,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--bm-surface);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header {
+      background: var(--bm-blue);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--bm-orange);
+    }
+    .modal-header h3 {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 14px;
+      color: var(--bm-white);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--bm-rebar);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+      transition: color 0.15s;
+    }
+    .modal-close:hover { color: var(--bm-white); }
+    .modal-body {
+      padding: 24px;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 500px) {
+      .modal-grid { grid-template-columns: 1fr; }
+    }
+    .modal-grid .full-width { grid-column: 1 / -1; }
+    .modal-file-info {
+      background: var(--bm-rebar-20);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-file-info .file-icon { font-size: 28px; }
+    .modal-file-info .file-details { flex: 1; }
+    .modal-file-info .file-details strong {
+      display: block;
+      font-size: 14px;
+      color: var(--bm-blue);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .modal-file-info .file-details span {
+      font-size: 12px;
+      color: var(--bm-steel);
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--bm-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-danger {
+      background: none;
+      color: var(--t-red);
+      border: 1px solid var(--t-red);
+      border-radius: var(--radius);
+      padding: 9px 18px;
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-danger:hover { background: var(--t-red); color: #fff; }
+    .modal-footer-right { display: flex; gap: 10px; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 11px;
+      color: var(--bm-rebar);
+      border-top: 1px solid var(--bm-border);
+      margin-top: 48px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-brand">
+      <div class="header-logo">BM</div>
+      <div>
+        <div class="header-title">Barton Malow</div>
+        <div class="header-sub">Document Management</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- UPLOAD SECTION -->
+    <div class="section-header"><h2>Upload Document</h2></div>
+
+    <div class="upload-card">
+      <!-- Drop zone: NO file input inside it. Click area triggers hidden input below. -->
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-click-area" id="dropZoneClickArea"></div>
+        <span class="drop-icon" id="dropIcon">&#128196;</span>
+        <h3 id="dropTitle">Drag &amp; Drop Files Here</h3>
+        <p id="dropSubtitle">or click to browse &mdash; all file types accepted</p>
+        <div class="selected-file-name" id="selectedFileName"></div>
+      </div>
+      <!-- Hidden file input lives OUTSIDE the drop zone -->
+      <input type="file" id="fileInput" multiple accept="*/*" style="display:none;" />
+
+      <div class="upload-meta">
+        <div class="form-group">
+          <label for="uploadTitle">Document Title</label>
+          <input type="text" id="uploadTitle" placeholder="Enter document title" />
+        </div>
+        <div class="form-group">
+          <label for="uploadCategory">Category</label>
+          <select id="uploadCategory">
+            <option value="">-- Select Category --</option>
+            <option>Contracts</option>
+            <option>Drawings</option>
+            <option>Submittals</option>
+            <option>RFIs</option>
+            <option>Safety</option>
+            <option>Reports</option>
+            <option>Correspondence</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="uploadStatus">Status</label>
+          <select id="uploadStatus">
+            <option value="Active">Active</option>
+            <option value="Draft">Draft</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="uploadProject">Project Name</label>
+          <input type="text" id="uploadProject" placeholder="e.g. Detroit HQ Expansion" />
+        </div>
+        <div class="form-group">
+          <label for="uploadVersion">Version</label>
+          <input type="text" id="uploadVersion" placeholder="e.g. v1.0" />
+        </div>
+        <div class="form-group">
+          <label for="uploadTags">Tags (comma-separated)</label>
+          <input type="text" id="uploadTags" placeholder="e.g. structural, approved" />
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label for="uploadNotes">Notes</label>
+          <textarea id="uploadNotes" placeholder="Optional notes about this document..."></textarea>
+        </div>
+      </div>
+
+      <div class="upload-actions">
+        <button class="btn-primary" id="uploadBtn" disabled>&#8679; Upload Document</button>
+        <button class="btn-secondary" id="clearBtn">Clear</button>
+        <span class="upload-status" id="uploadStatus2"></span>
+      </div>
+    </div>
+
+    <!-- CLOUD NOTICE -->
+    <div class="cloud-notice">
+      <span class="icon">&#9729;</span>
+      <span><strong>Cloud Storage Ready:</strong> Documents are currently stored in your browser. To connect real cloud storage (Azure Blob, AWS S3, SharePoint, etc.), replace the <code>saveDocument()</code> function in the script with your API endpoint.</span>
+    </div>
+
+    <!-- DOCUMENTS GRID -->
+    <div class="section-header"><h2>All Documents</h2></div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search documents..." />
+      </div>
+      <div class="doc-count" id="docCount">0 documents</div>
+    </div>
+
+    <div class="grid-card">
+      <table class="doc-table" id="docTable">
+        <thead>
+          <tr>
+            <th class="sortable" data-col="title">Document Title <span class="sort-arrow">&#8597;</span></th>
+            <th class="sortable" data-col="category">Category <span class="sort-arrow">&#8597;</span></th>
+            <th class="sortable" data-col="project">Project <span class="sort-arrow">&#8597;</span></th>
+            <th class="sortable" data-col="version">Version <span class="sort-arrow">&#8597;</span></th>
+            <th class="sortable" data-col="status">Status <span class="sort-arrow">&#8597;</span></th>
+            <th class="sortable" data-col="uploadedAt">Uploaded <span class="sort-arrow">&#8597;</span></th>
+            <th>Size</th>
+          </tr>
+        </thead>
+        <tbody id="docTableBody">
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit Document Metadata</h3>
+        <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-file-info" id="modalFileInfo"></div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <label for="editTitle">Document Title</label>
+            <input type="text" id="editTitle" />
+          </div>
+          <div class="form-group">
+            <label for="editCategory">Category</label>
+            <select id="editCategory">
+              <option value="">-- Select Category --</option>
+              <option>Contracts</option>
+              <option>Drawings</option>
+              <option>Submittals</option>
+              <option>RFIs</option>
+              <option>Safety</option>
+              <option>Reports</option>
+              <option>Correspondence</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editProject">Project Name</label>
+            <input type="text" id="editProject" />
+          </div>
+          <div class="form-group">
+            <label for="editVersion">Version</label>
+            <input type="text" id="editVersion" />
+          </div>
+          <div class="form-group">
+            <label for="editStatus">Status</label>
+            <select id="editStatus">
+              <option value="Active">Active</option>
+              <option value="Draft">Draft</option>
+              <option value="Archived">Archived</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTags">Tags (comma-separated)</label>
+            <input type="text" id="editTags" />
+          </div>
+          <div class="form-group full-width">
+            <label for="editNotes">Notes</label>
+            <textarea id="editNotes"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="deleteBtn">&#128465; Delete</button>
+        <div class="modal-footer-right">
+          <button class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button class="btn-primary" id="saveBtn">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 Barton Malow Company. All rights reserved.
+  </footer>
+
+  <script>
+    // ─── STATE ────────────────────────────────────────────────────────────────
+    let documents = JSON.parse(localStorage.getItem('bm_documents') || '[]');
+    let selectedFile = null;
+    let editingId = null;
+    let sortCol = 'uploadedAt';
+    let sortDir = 'desc';
+    let searchQuery = '';
+
+    // ─── ELEMENT REFS ─────────────────────────────────────────────────────────
+    const dropZone         = document.getElementById('dropZone');
+    const dropZoneClick    = document.getElementById('dropZoneClickArea');
+    const fileInput        = document.getElementById('fileInput');
+    const uploadBtn        = document.getElementById('uploadBtn');
+    const uploadStatusEl   = document.getElementById('uploadStatus2');
+    const dropIcon         = document.getElementById('dropIcon');
+    const dropTitle        = document.getElementById('dropTitle');
+    const dropSubtitle     = document.getElementById('dropSubtitle');
+    const selectedFileName = document.getElementById('selectedFileName');
+
+    // ─── HELPERS ──────────────────────────────────────────────────────────────
+    function saveToStorage() {
+      localStorage.setItem('bm_documents', JSON.stringify(documents));
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '\u2014';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '\u2014';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function fileIcon(name) {
+      const ext = (name || '').split('.').pop().toLowerCase();
+      const map = {
+        pdf: '&#128196;', doc: '&#128196;', docx: '&#128196;',
+        xls: '&#128200;', xlsx: '&#128200;',
+        ppt: '&#128202;', pptx: '&#128202;',
+        jpg: '&#128247;', jpeg: '&#128247;', png: '&#128247;', gif: '&#128247;',
+        zip: '&#128230;', rar: '&#128230;',
+        txt: '&#128203;', csv: '&#128203;',
+        dwg: '&#128396;', dxf: '&#128396;'
+      };
+      return map[ext] || '&#128196;';
+    }
+
+    function statusBadge(status) {
+      const cls = { Active: 'status-active', Draft: 'status-draft', Archived: 'status-archived' };
+      return `<span class="status-badge ${cls[status] || 'status-active'}">${status || 'Active'}</span>`;
+    }
+
+    function generateId() {
+      return 'doc_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+    }
+
+    // ─── SET SELECTED FILE ────────────────────────────────────────────────────
+    function applySelectedFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('uploadTitle').value = nameWithoutExt;
+      uploadBtn.disabled = false;
+      selectedFileName.textContent = '\u2713 ' + file.name;
+      dropZone.classList.add('file-selected');
+      dropZone.classList.remove('drag-over');
+      uploadStatusEl.textContent = '';
+    }
+
+    // ─── CLICK TO BROWSE ──────────────────────────────────────────────────────
+    dropZoneClick.addEventListener('click', function() {
+      fileInput.value = '';
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function() {
+      if (fileInput.files && fileInput.files.length > 0) {
+        applySelectedFile(fileInput.files[0]);
+      }
+    });
+
+    // ─── DRAG & DROP ──────────────────────────────────────────────────────────
+    dropZone.addEventListener('dragenter', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragleave', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      // Only remove if leaving the drop zone entirely
+      if (!dropZone.contains(e.relatedTarget)) {
+        dropZone.classList.remove('drag-over');
+      }
+    });
+
+    dropZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('drag-over');
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        applySelectedFile(files[0]);
+      }
+    });
+
+    // Also handle drag events on the body to prevent browser default open-file behavior
+    document.body.addEventListener('dragover', function(e) { e.preventDefault(); });
+    document.body.addEventListener('drop', function(e) { e.preventDefault(); });
+
+    // ─── UPLOAD ───────────────────────────────────────────────────────────────
+    uploadBtn.addEventListener('click', function() {
+      if (!selectedFile) return;
+
+      const doc = {
+        id: generateId(),
+        fileName: selectedFile.name,
+        fileSize: selectedFile.size,
+        fileType: selectedFile.type,
+        title: document.getElementById('uploadTitle').value.trim() || selectedFile.name,
+        category: document.getElementById('uploadCategory').value,
+        status: document.getElementById('uploadStatus').value,
+        project: document.getElementById('uploadProject').value.trim(),
+        version: document.getElementById('uploadVersion').value.trim(),
+        tags: document.getElementById('uploadTags').value.trim(),
+        notes: document.getElementById('uploadNotes').value.trim(),
+        uploadedAt: new Date().toISOString(),
+        cloudUrl: null
+      };
+
+      documents.unshift(doc);
+      saveToStorage();
+      renderTable();
+
+      uploadStatusEl.textContent = '\u2713 Uploaded successfully!';
+      uploadStatusEl.className = 'upload-status success';
+      resetUploadForm();
+
+      setTimeout(function() {
+        uploadStatusEl.textContent = '';
+        uploadStatusEl.className = 'upload-status';
+      }, 4000);
+    });
+
+    function resetUploadForm() {
+      selectedFile = null;
+      fileInput.value = '';
+      uploadBtn.disabled = true;
+      selectedFileName.textContent = '';
+      dropZone.classList.remove('file-selected', 'drag-over');
+      document.getElementById('uploadTitle').value = '';
+      document.getElementById('uploadCategory').value = '';
+      document.getElementById('uploadStatus').value = 'Active';
+      document.getElementById('uploadProject').value = '';
+      document.getElementById('uploadVersion').value = '';
+      document.getElementById('uploadTags').value = '';
+      document.getElementById('uploadNotes').value = '';
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', function() {
+      resetUploadForm();
+      uploadStatusEl.textContent = '';
+      uploadStatusEl.className = 'upload-status';
+    });
+
+    // ─── RENDER TABLE ─────────────────────────────────────────────────────────
+    function renderTable() {
+      const tbody = document.getElementById('docTableBody');
+      const countEl = document.getElementById('docCount');
+
+      let filtered = documents.filter(function(d) {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (
+          (d.title || '').toLowerCase().includes(q) ||
+          (d.category || '').toLowerCase().includes(q) ||
+          (d.project || '').toLowerCase().includes(q) ||
+          (d.tags || '').toLowerCase().includes(q) ||
+          (d.fileName || '').toLowerCase().includes(q)
+        );
+      });
+
+      filtered.sort(function(a, b) {
+        let av = a[sortCol] || '';
+        let bv = b[sortCol] || '';
+        if (sortCol === 'uploadedAt') {
+          av = new Date(av).getTime();
+          bv = new Date(bv).getTime();
+        } else {
+          av = av.toString().toLowerCase();
+          bv = bv.toString().toLowerCase();
+        }
+        if (av < bv) return sortDir === 'asc' ? -1 : 1;
+        if (av > bv) return sortDir === 'asc' ? 1 : -1;
+        return 0;
+      });
+
+      countEl.textContent = filtered.length + ' document' + (filtered.length !== 1 ? 's' : '');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><span class="empty-icon">&#128196;</span><p>${documents.length === 0 ? 'No documents yet. Upload your first document above.' : 'No documents match your search.'}</p></div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function(doc) {
+        const tags = doc.tags
+          ? doc.tags.split(',').map(function(t) { return t.trim(); }).filter(Boolean)
+              .map(function(t) { return `<span class="tag-badge">${t}</span>`; }).join('')
+          : '';
+        return `<tr data-id="${doc.id}">
+          <td><div class="doc-name"><span class="file-icon">${fileIcon(doc.fileName)}</span>${doc.title || doc.fileName}</div>${tags ? '<div style="margin-top:4px">' + tags + '</div>' : ''}</td>
+          <td>${doc.category || '<span style="color:var(--bm-rebar)">&mdash;</span>'}</td>
+          <td>${doc.project || '<span style="color:var(--bm-rebar)">&mdash;</span>'}</td>
+          <td>${doc.version || '<span style="color:var(--bm-rebar)">&mdash;</span>'}</td>
+          <td>${statusBadge(doc.status)}</td>
+          <td>${formatDate(doc.uploadedAt)}</td>
+          <td>${formatBytes(doc.fileSize)}</td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-id]').forEach(function(row) {
+        row.addEventListener('click', function() { openEditModal(row.dataset.id); });
+      });
+    }
+
+    // ─── SORT ─────────────────────────────────────────────────────────────────
+    document.querySelectorAll('th.sortable').forEach(function(th) {
+      th.addEventListener('click', function() {
+        const col = th.dataset.col;
+        if (sortCol === col) {
+          sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          sortCol = col;
+          sortDir = 'asc';
+        }
+        renderTable();
+      });
+    });
+
+    // ─── SEARCH ───────────────────────────────────────────────────────────────
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      searchQuery = e.target.value;
+      renderTable();
+    });
+
+    // ─── EDIT MODAL ───────────────────────────────────────────────────────────
+    function openEditModal(id) {
+      const doc = documents.find(function(d) { return d.id === id; });
+      if (!doc) return;
+      editingId = id;
+
+      document.getElementById('modalFileInfo').innerHTML = `
+        <span class="file-icon">${fileIcon(doc.fileName)}</span>
+        <div class="file-details">
+          <strong>${doc.fileName}</strong>
+          <span>${formatBytes(doc.fileSize)} &bull; Uploaded ${formatDate(doc.uploadedAt)}</span>
+        </div>`;
+
+      document.getElementById('editTitle').value    = doc.title    || '';
+      document.getElementById('editCategory').value = doc.category || '';
+      document.getElementById('editProject').value  = doc.project  || '';
+      document.getElementById('editVersion').value  = doc.version  || '';
+      document.getElementById('editStatus').value   = doc.status   || 'Active';
+      document.getElementById('editTags').value     = doc.tags     || '';
+      document.getElementById('editNotes').value    = doc.notes    || '';
+
+      document.getElementById('modalOverlay').classList.add('open');
+      document.getElementById('editTitle').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      editingId = null;
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', function() {
+      const idx = documents.findIndex(function(d) { return d.id === editingId; });
+      if (idx === -1) return;
+      documents[idx].title     = document.getElementById('editTitle').value.trim();
+      documents[idx].category  = document.getElementById('editCategory').value;
+      documents[idx].project   = document.getElementById('editProject').value.trim();
+      documents[idx].version   = document.getElementById('editVersion').value.trim();
+      documents[idx].status    = document.getElementById('editStatus').value;
+      documents[idx].tags      = document.getElementById('editTags').value.trim();
+      documents[idx].notes     = document.getElementById('editNotes').value.trim();
+      documents[idx].updatedAt = new Date().toISOString();
+      saveToStorage();
+      renderTable();
+      closeModal();
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', function() {
+      if (!confirm('Are you sure you want to delete this document? This cannot be undone.')) return;
+      documents = documents.filter(function(d) { return d.id !== editingId; });
+      saveToStorage();
+      renderTable();
+      closeModal();
+    });
+
+    // ─── INIT ─────────────────────────────────────────────────────────────────
+    renderTable();
+  </script>
+
+</body>
+</html>
